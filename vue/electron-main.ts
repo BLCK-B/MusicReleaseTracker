@@ -1,3 +1,4 @@
+"use strict";
 /* eslint-disable no-undef */
 import {app, BrowserWindow, Menu, shell, dialog} from "electron";
 import {fileURLToPath} from "url";

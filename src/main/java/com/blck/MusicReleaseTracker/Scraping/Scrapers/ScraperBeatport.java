@@ -16,8 +16,6 @@ import tools.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.net.SocketTimeoutException;
 import java.util.ArrayList;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 public final class ScraperBeatport extends Scraper {
 

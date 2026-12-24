@@ -1,9 +1,9 @@
 <template>
   <div class="preview">
     <h1>preview</h1>
-    <p v-if="!hideTable">Do you want to use this source?</p>
-    <p v-if="hideTable">Incorrect link.</p>
-    <button @click="clickConfirm" class="imgbutton" :disabled="hideTable">
+    <p v-if="!isTableEmpty">Do you want to use this source?</p>
+    <p v-if="isTableEmpty">The link was incorrect or the source couldn't be parsed.</p>
+    <button @click="clickConfirm" class="imgbutton" :disabled="isTableEmpty">
       <img v-if="primaryColor !== 'light'" class="image" src="../icons/confirmdark.png" alt="OK"/>
       <img v-if="primaryColor === 'light'" class="image" src="../icons/confirmlight.png" alt="OK"/>
     </button>
@@ -25,7 +25,7 @@ const primaryColor = computed(() => store.primaryColor);
 const sourceTab = computed(() => store.sourceTab);
 const selectedArtist = computed(() => store.selectedArtist);
 
-const hideTable = computed(() => tableData.value.length === 0);
+const isTableEmpty = computed(() => tableData.value.length === 0);
 
 const clickCancel = () => {
   axios
@@ -96,7 +96,7 @@ button {
 }
 
 :disabled {
-  opacity: 0.5;
+  opacity: 0.15;
   pointer-events: none;
 }
 </style>

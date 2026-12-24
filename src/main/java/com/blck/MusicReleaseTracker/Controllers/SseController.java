@@ -21,7 +21,7 @@ public class SseController {
         this.log = errorLogging;
     }
 
-    @GetMapping("/progress")
+    @GetMapping("/api/progress")
     public SseEmitter eventStream() {
         emitter = new SseEmitter(3000000L); // timeout 10 min
         return emitter;

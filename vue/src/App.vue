@@ -7,8 +7,9 @@ import axios from "axios";
 import { ref, computed, watch, onMounted } from "vue";
 import { useMainStore } from "@/store/mainStore.ts";
 import type {AccentColors, PrimaryThemes} from "@/types/Theming.ts";
+import {BACKEND_URL} from "./types/constants.ts";
 
-axios.defaults.baseURL = "http://localhost:57782";
+axios.defaults.baseURL = BACKEND_URL;
 
 const store = useMainStore();
 

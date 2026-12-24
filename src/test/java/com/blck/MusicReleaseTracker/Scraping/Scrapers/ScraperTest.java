@@ -108,6 +108,9 @@ public class ScraperTest {
 
         scraperYT = new ScraperYoutube(null, null, null, null, "123-id-123");
         assertEquals("123-id-123", scraperYT.getID());
+
+        scraperYT = new ScraperYoutube(null, null, null, null, "https://www.youtube.com/playlist?list=123-id-123");
+        assertEquals("123-id-123", scraperYT.getID());
     }
 
     @Test

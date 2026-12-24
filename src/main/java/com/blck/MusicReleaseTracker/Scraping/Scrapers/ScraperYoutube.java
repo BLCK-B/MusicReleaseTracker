@@ -37,6 +37,9 @@ public final class ScraperYoutube extends Scraper {
 
     @Override
     public String getUrl() {
+        if (id.startsWith("PL")) {
+            return "https://www.youtube.com/feeds/videos.xml?playlist_id=" + id;
+        }
         return "https://www.youtube.com/feeds/videos.xml?channel_id=" + id;
     }
 
@@ -135,18 +138,35 @@ public final class ScraperYoutube extends Scraper {
 
         int idStartIndex;
         int idEndIndex;
-        // https://www.youtube.com/channel/UCWaKvFOf-a7vENyuEsZkNqg
+
+        // https://www.youtube.com/channel/123-id-123
         int channelIndex = id.indexOf("/channel/");
-        // url
         if (channelIndex != -1) {
             idStartIndex = channelIndex + "/channel/".length();
             // the next '/' after /artists/
             idEndIndex = id.indexOf('/', idStartIndex);
-            if (idEndIndex != -1)
+            if (idEndIndex != -1) {
                 id = id.substring(idStartIndex, idEndIndex);
-            else // if no other '/'
+            }
+            else { // if no other '/'
                 id = id.substring(idStartIndex);
-            // UCWaKvFOf-a7vENyuEsZkNqg
+            }
+            // 123-id-123
+        }
+
+        // https://www.youtube.com/playlist?list=123-id-123
+        int playlistIndex = id.indexOf("/playlist?list=");
+        if (playlistIndex != -1) {
+            idStartIndex = playlistIndex + "/playlist?list=".length();
+            // the next '/' after playlist?
+            idEndIndex = id.indexOf('/', idStartIndex);
+            if (idEndIndex != -1) {
+                id = id.substring(idStartIndex, idEndIndex);
+            }
+            else { // if no other '/'
+                id = id.substring(idStartIndex);
+            }
+            // 123-id-123
         }
     }
 

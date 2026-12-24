@@ -28,12 +28,13 @@ public abstract class Scraper {
 
     private final DBqueries DB;
 
-    public TablesEnum source;
+    public final TablesEnum source;
 
-    public Scraper(ValueStore store, ErrorLogging errorLogging, DBqueries DB) {
+    public Scraper(ValueStore store, ErrorLogging errorLogging, DBqueries DB, TablesEnum source) {
         this.log = errorLogging;
         this.DB = DB;
         this.store = store;
+        this.source = source;
     }
 
     /**
@@ -144,5 +145,9 @@ public abstract class Scraper {
 
     protected void removeArtistSourceUrl(String artistName, TablesEnum source) {
         DB.updateArtistSourceID(artistName, source, null);
+    }
+
+    public TablesEnum getSource() {
+        return source;
     }
 }

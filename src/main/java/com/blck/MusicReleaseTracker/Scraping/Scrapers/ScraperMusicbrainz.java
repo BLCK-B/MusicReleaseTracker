@@ -22,7 +22,7 @@ public final class ScraperMusicbrainz extends Scraper {
     private String id;
 
     public ScraperMusicbrainz(ValueStore store, ErrorLogging log, DBqueries DB, String songArtist, String id) {
-        super(store, log, DB);
+        super(store, log, DB, TablesEnum.musicbrainz);
         this.songArtist = songArtist;
         this.id = id;
 
@@ -53,7 +53,6 @@ public final class ScraperMusicbrainz extends Scraper {
         String[] songsArray = doc.select("title").eachText().toArray(new String[0]);
         String[] datesArray = doc.select("first-release-date").eachText().toArray(new String[0]);
 
-        super.source = TablesEnum.musicbrainz;
         super.insertSet(
                 processInfo(
                         artistToSongList(
@@ -88,11 +87,6 @@ public final class ScraperMusicbrainz extends Scraper {
     @Override
     public String getID() {
         return id;
-    }
-
-    @Override
-    public String toString() {
-        return "musicbrainz";
     }
 
 }

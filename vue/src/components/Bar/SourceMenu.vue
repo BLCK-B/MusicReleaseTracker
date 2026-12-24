@@ -61,6 +61,7 @@ import {useRouter} from "vue-router";
 import {useMainStore} from "@/store/mainStore.ts";
 import axios from "axios";
 import type {WebSource} from "@/types/Sources.ts";
+import {BACKEND_URL} from "@/types/constants.ts";
 
 const activeTab = ref<WebSource | "">("");
 const eventSource = ref<EventSource | null>(null);
@@ -143,7 +144,8 @@ const clickScrape = () => {
   } else {
     store.setAllowButtons(false);
     isActive.value = true;
-    eventSource.value = new EventSource("http://localhost:57782/progress");
+
+    eventSource.value = new EventSource(`${BACKEND_URL}/api/progress`);
     eventSource.value.onmessage = (event) => {
       const progress = parseFloat(event.data);
       store.setProgress(progress);

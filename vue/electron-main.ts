@@ -8,10 +8,9 @@ import * as path from "path";
 import * as fs from "fs";
 import * as os from "os";
 import {type ChildProcess, execFile} from "node:child_process";
+import { BACKEND_URL } from "./src/types/constants.ts";
 
-const backendUrl = "http://localhost:57782";
-
-axios.defaults.baseURL = backendUrl;
+axios.defaults.baseURL = BACKEND_URL;
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -71,7 +70,7 @@ function createWindow() {
     });
 
     win.webContents.session.clearCache().then(() => {
-        win.loadURL(backendUrl);
+        win.loadURL(BACKEND_URL);
     });
 
     win.once("ready-to-show", () => {

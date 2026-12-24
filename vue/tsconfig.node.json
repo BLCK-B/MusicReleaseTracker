@@ -22,6 +22,7 @@
   },
   "include": [
     "vite.config.ts",
-    "electron-main.ts"
+    "electron-main.ts",
+    "src/types/constants.ts"
   ]
 }

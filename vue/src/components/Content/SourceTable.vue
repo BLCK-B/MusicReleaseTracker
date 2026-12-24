@@ -32,10 +32,11 @@ import SongDetails from "./SongDetails.vue";
 import axios from "axios";
 import type {MediaItemType} from "@/types/MediaItemType.ts";
 import type {SongType} from "@/types/SongType.ts";
+import {BACKEND_URL} from "@/types/constants.ts";
 
 const store = useMainStore();
 
-const tableData = computed(() => store.tableData);
+const tableData = computed<MediaItemType[]>(() => store.tableData);
 const previewVis = computed(() => store.previewVis);
 const sourceTab = computed(() => store.sourceTab);
 const urlExists = computed(() => store.urlExists);
@@ -57,10 +58,10 @@ const tableVisible = computed(() => {
   return tableData.value.some((item: MediaItemType) => item.songs !== null);
 });
 
-const tableDataWithThumbnails = computed(() => {
+const tableDataWithThumbnails = computed<MediaItemType[]>(() => {
   // base case for tableData thumbnailUrl watcher
   if (!thumbnailUrls.value) {
-    return tableData;
+    return tableData.value;
   }
   return tableData.value.map((item: MediaItemType) => {
     return {
@@ -72,10 +73,10 @@ const tableDataWithThumbnails = computed(() => {
 
 const addThumbnailUrls = (songs: SongType[]) => {
   return songs.map(song => {
-    // http://localhost:57782/thumbnails/stay20240411_20250718_182058.jpg
+    // http://localhost:48215/thumbnails/stay20240411_20250718_182058.jpg
     const key = "/thumbnails/" + (String(song.name) + String(song.date)).toLowerCase().replace(/[^a-z0-9]/g, "");
     const match = thumbnailUrls.value.find((url) => url.startsWith(key)) || null;
-    const thumbnailUrl = match ? "http://localhost:57782" + match : null;
+    const thumbnailUrl = match ? BACKEND_URL + match : null;
     return {
       ...song,
       thumbnailUrl

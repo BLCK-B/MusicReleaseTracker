@@ -13,10 +13,13 @@ public class ScraperManager {
 
     private final ErrorLogging log;
     private final DBqueries DB;
-    private final int jsoupTimeout = 25000; // ms
-    private final HashMap<String, Double> sourceTimes = new HashMap<>();
+
     private LinkedList<Scraper> scrapers;
+    private final HashMap<TablesEnum, Double> sourceTimes = new HashMap<>();
+
     private int minDelay = 2800; // ms
+    private final int JSOUP_TIMEOUT = 25000; // ms
+    private final int MAX_FAILS = 2;
 
     /**
      *
@@ -30,7 +33,7 @@ public class ScraperManager {
             if (source == TablesEnum.combview) {
                 continue;
             }
-            sourceTimes.put(source.toString(), 0.0);
+            sourceTimes.put(source, 0.0);
         }
     }
 
@@ -49,16 +52,16 @@ public class ScraperManager {
             if (source == TablesEnum.combview) {
                 continue;
             }
-            sourceTimes.put(source.toString(), 0.0);
+            sourceTimes.put(source, 0.0);
         }
     }
 
     /**
      * Loads a new list of scrapers from DB.
      *
-     * @return number of loaded scrapers
+     * @return number of scrapers
      */
-    public int loadWithScrapers() {
+    public int initialiseScrapers() {
         scrapers = DB.getAllScrapers();
         return scrapers.size();
     }
@@ -66,17 +69,17 @@ public class ScraperManager {
     /**
      * Initiate one scraping, jump to the next scraper. Applies dynamic blocking delay based on {@code minDelay}.
      *
-     * @return scrapers remaining
+     * @return how many scrapers remain
      */
     public int scrapeNext() {
         double startTime = System.currentTimeMillis();
         Scraper scraper = scrapers.getFirst();
-        for (int i = 0; i <= 2; ++i) {
+        for (int failedCount = 0; failedCount <= MAX_FAILS; ++failedCount) {
             try {
-                scraper.scrape(scraper.getUrl(), jsoupTimeout);
+                scraper.scrape(scraper.getUrl(), JSOUP_TIMEOUT);
                 break;
             } catch (Exception e) {
-                scrapeErrorLaunder(i, scraper, e);
+                scrapeErrorHandler(failedCount, scraper, e);
             }
             if (scrapers.isEmpty()) {
                 return 0;
@@ -84,10 +87,13 @@ public class ScraperManager {
         }
         double elapsedTime = System.currentTimeMillis() - startTime;
         sourceTimes.replaceAll((key, value) -> value + elapsedTime);
-        try {
-            Thread.sleep(delays(scraper.toString()));
-        } catch (InterruptedException e) {
-            throw new RuntimeException(e);
+        long additionalDelay = calculateDelayFor(scraper.getSource());
+        if (additionalDelay > 0L) {
+            try {
+                Thread.sleep(additionalDelay);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
 
         if (scraper.equals(scrapers.getFirst())) {
@@ -99,22 +105,23 @@ public class ScraperManager {
     /**
      * Handling of scraper fail cases.
      *
-     * @param i       retry attempt, {@code i == 2} removes all scrapers of this source from queue
-     * @param scraper failing Scraper object
-     * @param e       exception thrown by {@code scraper}
+     * @param failedCount retry attempt, {@code failedCount == MAX_FAILS} removes all scrapers of this source from queue from the queue
+     * @param scraper     failing Scraper object
+     * @param e           exception thrown by {@code scraper}
      */
-    private void scrapeErrorLaunder(int i, Scraper scraper, Exception e) {
+    private void scrapeErrorHandler(int failedCount, Scraper scraper, Exception e) {
         if (e instanceof ScraperTimeoutException) {
-            log.error(e, ErrorLogging.Severity.INFO, scraper + " scraper threw " + e + " " + (i + 1) + " times: " + e.getMessage());
+            log.error(e, ErrorLogging.Severity.INFO, scraper.getSource() + " scraper threw " + e + " " + (failedCount + 1) + " times: " + e.getMessage());
         } else {
-            log.error(e, ErrorLogging.Severity.WARNING, scraper + " scraper threw " + e + " " + (i + 1) + " times: " + e.getMessage());
+            log.error(e, ErrorLogging.Severity.WARNING, scraper.getSource() + " scraper threw " + e + " " + (failedCount + 1) + " times: " + e.getMessage());
         }
         // remove scrapers of a faulty source
-        if (i == 2) {
+        if (failedCount == MAX_FAILS) {
             scrapers.removeIf(s -> s.getClass().equals(scraper.getClass()));
         }
         try {
-            Thread.sleep(minDelay);
+            int retryTime = minDelay + minDelay;
+            Thread.sleep(retryTime);
         } catch (InterruptedException ex) {
             throw new RuntimeException(ex);
         }
@@ -126,12 +133,14 @@ public class ScraperManager {
      * @param source {@code scraper.toString()}
      * @return delay length, can be 0 if last invocation > {@code minDelay}
      */
-    public long delays(String source) {
-        long waitTime = (long) (minDelay - sourceTimes.get(source));
-        if (waitTime > 0) {
-            sourceTimes.replaceAll((key, value) -> value + waitTime);
-            return waitTime;
+    public long calculateDelayFor(TablesEnum source) {
+        long timeSinceLastVisit = (long) (minDelay - sourceTimes.get(source));
+        // timeSinceLastVisit is less than minDelay
+        if (timeSinceLastVisit > 0) {
+            sourceTimes.replaceAll((key, value) -> value + timeSinceLastVisit);
+            return timeSinceLastVisit;
         }
+        // timeSinceLastVisit is more than minDelay
         sourceTimes.replace(source, 0.0);
         return 0;
     }

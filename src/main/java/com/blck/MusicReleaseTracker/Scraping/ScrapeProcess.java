@@ -21,13 +21,11 @@ import java.util.stream.Collectors;
 public class ScrapeProcess {
 
     private final ErrorLogging log;
-
     private final DBqueries DB;
-
     private final SseController SSE;
-
     private final ThumbnailService thumbnailService;
 
+    private final int THUMBNAIL_DOWNLOAD_DELAY = 300; // ms
     public boolean scrapeCancel = false;
 
     @Autowired
@@ -47,7 +45,7 @@ public class ScrapeProcess {
     public void scrapeData(ScraperManager scraperManager) {
         scrapeCancel = false;
         DB.truncateAllTables();
-        final int initSize = scraperManager.loadWithScrapers();
+        final int initSize = scraperManager.initialiseScrapers();
         if (initSize == 0) return;
 
         int remaining = 1;
@@ -68,7 +66,7 @@ public class ScrapeProcess {
      * Downloads thumbnails for combview songs.
      */
     public void downloadThumbnails() {
-        thumbnailService.loadThumbnails(DB.loadCombviewTable(), 300);
+        thumbnailService.loadThumbnails(DB.loadCombviewTable(), THUMBNAIL_DOWNLOAD_DELAY);
     }
 
     /**

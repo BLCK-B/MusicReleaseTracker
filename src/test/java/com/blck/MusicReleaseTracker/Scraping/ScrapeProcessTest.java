@@ -42,7 +42,7 @@ public class ScrapeProcessTest {
     @BeforeEach
     void setUp() {
         scrapers = 4;
-        lenient().when(scraperManager.loadWithScrapers()).thenReturn(4);
+        lenient().when(scraperManager.initialiseScrapers()).thenReturn(4);
         lenient().when(scraperManager.scrapeNext()).thenAnswer(invocation -> {
             scrapers--;
             return scrapers;

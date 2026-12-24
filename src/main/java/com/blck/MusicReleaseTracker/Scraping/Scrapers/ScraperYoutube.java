@@ -27,7 +27,7 @@ public final class ScraperYoutube extends Scraper {
     private String id;
 
     public ScraperYoutube(ValueStore store, ErrorLogging log, DBqueries DB, String songArtist, String id) {
-        super(store, log, DB);
+        super(store, log, DB, TablesEnum.youtube);
         this.songArtist = songArtist;
         this.id = id;
 
@@ -95,7 +95,6 @@ public final class ScraperYoutube extends Scraper {
             throw new ScraperGenericException(url, "XML without results - temporary issue");
         }
 
-        super.source = TablesEnum.youtube;
         super.insertSet(
                 processInfo(
                         artistToSongList(
@@ -154,11 +153,6 @@ public final class ScraperYoutube extends Scraper {
     @Override
     public String getID() {
         return id;
-    }
-
-    @Override
-    public String toString() {
-        return "youtube";
     }
 
 }

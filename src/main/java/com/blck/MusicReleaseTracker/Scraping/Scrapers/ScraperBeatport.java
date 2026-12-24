@@ -26,7 +26,7 @@ public final class ScraperBeatport extends Scraper {
     private String id;
 
     public ScraperBeatport(ValueStore store, ErrorLogging log, DBqueries DB, String songArtist, String id) {
-        super(store, log, DB);
+        super(store, log, DB, TablesEnum.beatport);
         this.songArtist = songArtist;
         this.id = id;
 
@@ -80,7 +80,6 @@ public final class ScraperBeatport extends Scraper {
             throw new ScraperGenericException(url, e.getMessage());
         }
 
-        super.source = TablesEnum.beatport;
         super.insertSet(
                 processInfo(
                         artistToSongList(
@@ -117,11 +116,6 @@ public final class ScraperBeatport extends Scraper {
     @Override
     public String getID() {
         return id;
-    }
-
-    @Override
-    public String toString() {
-        return "beatport";
     }
 
 }

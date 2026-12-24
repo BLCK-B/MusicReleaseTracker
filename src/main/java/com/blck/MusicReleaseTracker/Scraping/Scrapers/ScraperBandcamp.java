@@ -25,7 +25,7 @@ public final class ScraperBandcamp extends Scraper {
     private String id;
 
     public ScraperBandcamp(ValueStore store, ErrorLogging log, DBqueries DB, String songArtist, String id) {
-        super(store, log, DB);
+        super(store, log, DB, TablesEnum.bandcamp);
         this.songArtist = songArtist;
         this.id = id;
 
@@ -68,7 +68,6 @@ public final class ScraperBandcamp extends Scraper {
             dates.add(dateEl.attr("title"));
         }
 
-        super.source = TablesEnum.bandcamp;
         super.insertSet(
                 processInfo(
                         artistToSongList(
@@ -97,11 +96,6 @@ public final class ScraperBandcamp extends Scraper {
     @Override
     public String getID() {
         return id;
-    }
-
-    @Override
-    public String toString() {
-        return "bandcamp";
     }
 
 }

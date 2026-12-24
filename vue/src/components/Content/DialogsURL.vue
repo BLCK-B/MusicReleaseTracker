@@ -56,10 +56,14 @@ const sources = computed<Record<WebSource, SourceDetails>>(() => ({
   },
   youtube: {
     title: "Youtube",
-    link: `https://www.youtube.com/results?search_query=${selectedArtist.value}+-+topic&sp=EgIQAg%253D%253D`,
+    link: `https://www.youtube.com/results?search_query=${selectedArtist.value}&sp=EgIQAg%253D%253D`,
     linkText: "youtube.com",
     placeholder: "https://youtube.com/channel/UCwZEU0wAwIyZb...",
-    instructions: `Find an auto-generated channel called <b>${selectedArtist.value} - Topic</b>. You can find it by searching the artist name on YT and filtering by channels. Or try the link above.<br/>A channel ID and URL are supported. Channel handles will not work.`,
+    instructions: `These are the supported sources:<br/>
+    - Copy a channel URL or ID. Channel handles do not work.<br/>
+    - Copy a playlist URL or ID.<br/>
+    - Copy a URL or ID of an auto-generated channel called <b>${selectedArtist.value} - Topic</b>.<br/><br/>
+    Where to get channel ID: Channel info → Share channel → Copy channel ID.`,
   },
   bandcamp: {
     title: "Bandcamp",

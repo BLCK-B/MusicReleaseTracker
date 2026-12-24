@@ -2,7 +2,7 @@
   <div v-if="!previewVis" class="container">
     <div class="buttonspace">
       <button :disabled="!allowButtons" class="addbtn" @mousedown="addArtist">add artist</button>
-      <button class="morebtn" @click="showMore()">more</button>
+      <button class="morebtn" :class="{ 'highlighted': showDropdown }" @click="showMore()">more</button>
 
       <div v-show="showDropdown" class="dropdown">
         <button
@@ -75,7 +75,10 @@ onMounted(() => {
 });
 
 const urlButtonDisabled = computed(() => {
-  return sourceTab.value == null || sourceTab.value === 'combview' || selectedArtist.value === '' || !allowButtons.value || !store.sourcesWithUrls.some(s => s === sourceTab.value);
+  return sourceTab.value == null || sourceTab.value === 'combview' ||
+      selectedArtist.value === '' ||
+      !allowButtons.value ||
+      !store.sourcesWithUrls.some(s => s === sourceTab.value);
 });
 
 const loadList = async () => {
@@ -289,7 +292,7 @@ button:active {
 }
 
 :disabled {
-  opacity: 0.5;
+  opacity: 0.35;
   pointer-events: none;
 }
 </style>

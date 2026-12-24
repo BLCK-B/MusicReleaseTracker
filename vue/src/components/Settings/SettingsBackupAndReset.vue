@@ -6,7 +6,7 @@
         Export DB
       </button>
       <button @click="isDragAndDropField = !isDragAndDropField">
-        Import DB
+        {{ isDragAndDropField ? "Import DB ->" : "Import DB" }}
       </button>
     </div>
     <div class="vertical-buttons" v-if="!isDragAndDropField">

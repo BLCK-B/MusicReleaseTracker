@@ -20,6 +20,7 @@ public class SongTest {
         song.appendArtist("bob");
         song.appendArtist("joe");
         song.appendArtist("joe");
+        song.appendArtist("Joe");
         assertEquals("bob, joe, zilch", song.getArtists());
     }
 

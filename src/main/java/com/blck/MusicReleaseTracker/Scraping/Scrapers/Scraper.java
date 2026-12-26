@@ -13,7 +13,11 @@ import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 
 /**
@@ -40,7 +44,7 @@ public abstract class Scraper {
     /**
      * Scrapes data from given source and inserts them into the respective source table.
      *
-     * @param url website URL
+     * @param url     website URL
      * @param timeout Jsoup timeout
      */
     public abstract void scrape(String url, int timeout) throws ScraperTimeoutException, ScraperGenericException;
@@ -89,7 +93,7 @@ public abstract class Scraper {
     }
 
     /**
-     * Ensures valid date format, unifies symbols in names, removes song name duplicates, sorts by date newest->oldest.
+     * Ensures valid date format, normalises song names, removes song name duplicates, sorts by date newest->oldest.
      *
      * @param songList list of songs
      * @return a better formatted list of songs
@@ -102,8 +106,8 @@ public abstract class Scraper {
 
         return songList.stream()
                 .filter(song -> isValidDate(song.getDate(), formatter))
-                .map(song -> new Song(decodeUnicode(unifyAphostrophes(song.getName())),
-                        song.getArtists(),
+                .map(song -> new Song(normaliseSongName(song.getName()),
+                        song.getArtistsSet(),
                         song.getDate(),
                         song.getType(),
                         song.getThumbnailUrl()
@@ -111,6 +115,16 @@ public abstract class Scraper {
                 .sorted((song1, song2) -> song1.compareDates(song2, formatter))
                 .distinct() // remove all name duplicates but the oldest by date
                 .toList().reversed(); // newest by date
+    }
+
+    public String normaliseSongName(String input) {
+        return unifyAphostrophes(
+                removeHashtagWords(
+                        decodeUnicode(
+                                removeEmoji(input)
+                        )
+                )
+        );
     }
 
     public String unifyAphostrophes(String input) {
@@ -122,6 +136,28 @@ public abstract class Scraper {
     public String decodeUnicode(String input) {
         String decoded = StringEscapeUtils.unescapeJava(input);
         return Normalizer.normalize(decoded, Normalizer.Form.NFKC);
+    }
+
+    public String removeHashtagWords(String input) {
+        String output = input
+                .replaceAll("#\\S+", "")
+                .replaceAll("\\s{2,}", " ")
+                .trim();
+        if (!output.isBlank()) {
+            return output;
+        }
+        return input;
+    }
+
+    public String removeEmoji(String input) {
+        String output = input
+                .replaceAll("[\\p{So}\\p{Sk}\\p{Cs}\\x{200D}\\x{FE0F}\\uD83C[\\uDFFB-\\uDFFF]]+", "")
+                .replaceAll("\\s{2,}", " ")
+                .trim();
+        if (!output.isBlank()) {
+            return output;
+        }
+        return input;
     }
 
     /**
@@ -149,5 +185,15 @@ public abstract class Scraper {
 
     public TablesEnum getSource() {
         return source;
+    }
+
+    private List<String> separateArtistNames(String text) {
+        if (text == null || text.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(text.split("\\s*[,·]\\s*|\\s+&\\s+"))
+                .map(String::trim)
+                .filter(s -> !s.isBlank())
+                .toList();
     }
 }

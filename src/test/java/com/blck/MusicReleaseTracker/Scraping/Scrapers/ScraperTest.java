@@ -1,7 +1,6 @@
 
 package com.blck.MusicReleaseTracker.Scraping.Scrapers;
 
-import com.blck.MusicReleaseTracker.Core.ErrorLogging;
 import com.blck.MusicReleaseTracker.DataObjects.Song;
 import com.blck.MusicReleaseTracker.Scraping.ScraperGenericException;
 import com.blck.MusicReleaseTracker.Scraping.ScraperTimeoutException;
@@ -16,10 +15,6 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.contains;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 public class ScraperTest {
@@ -43,6 +38,29 @@ public class ScraperTest {
         ScraperBeatport scraperBP = new ScraperBeatport(null, null, null, null, null);
 
         assertEquals("<3", scraperBP.decodeUnicode("\\u003c3"));
+    }
+
+    @Test
+    void removeHashtagWords() {
+        ScraperBeatport scraperBP = new ScraperBeatport(null, null, null, null, null);
+
+        assertEquals("Title", scraperBP.removeHashtagWords("Title"));
+        assertEquals("Title", scraperBP.removeHashtagWords("Title #new #original"));
+        assertEquals("Title and", scraperBP.removeHashtagWords("Title #new and #original"));
+        assertEquals("#title", scraperBP.removeHashtagWords("#title"));
+        assertEquals("and", scraperBP.removeHashtagWords("#title and ###new"));
+    }
+
+    @Test
+    void removeEmoji() {
+        ScraperBeatport scraperBP = new ScraperBeatport(null, null, null, null, null);
+
+        assertEquals("Title", scraperBP.removeEmoji("Title"));
+        assertEquals("Title", scraperBP.removeEmoji("Title 😄⭐"));
+        assertEquals("Title", scraperBP.removeEmoji("Title 👩🏽‍🚀"));
+        assertEquals("Title", scraperBP.removeEmoji("Title 👩🚀"));
+        assertEquals("Title and", scraperBP.removeEmoji("Title 😄⭐ and ⭐"));
+        assertEquals("😄", scraperBP.removeEmoji("😄"));
     }
 
     @Test

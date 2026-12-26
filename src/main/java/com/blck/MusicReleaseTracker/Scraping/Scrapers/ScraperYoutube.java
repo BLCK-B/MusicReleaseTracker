@@ -5,6 +5,7 @@ import com.blck.MusicReleaseTracker.Core.ErrorLogging;
 import com.blck.MusicReleaseTracker.Core.TablesEnum;
 import com.blck.MusicReleaseTracker.Core.ValueStore;
 import com.blck.MusicReleaseTracker.DB.DBqueries;
+import com.blck.MusicReleaseTracker.DataObjects.Song;
 import com.blck.MusicReleaseTracker.Scraping.ScraperGenericException;
 import com.blck.MusicReleaseTracker.Scraping.ScraperTimeoutException;
 import org.jsoup.Jsoup;
@@ -12,6 +13,7 @@ import org.jsoup.nodes.Document;
 
 import java.io.File;
 import java.net.SocketTimeoutException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -75,6 +77,7 @@ public final class ScraperYoutube extends Scraper {
         }
 
         String[] songsArray = doc.select("title").eachText().toArray(new String[0]);
+        String[] songLinkArray = doc.select("link[href]").eachAttr("href").toArray(new String[0]);
         String[] publishedDatesArray = doc.select("published").eachText().toArray(new String[0]);
         String[] mediaDescriptionDatesArray = doc.select("media\\:description").eachText().toArray(new String[0]);
         String[] thumbnailUrlArray = doc.select("media\\:thumbnail").eachAttr("url").toArray(new String[0]);
@@ -86,6 +89,10 @@ public final class ScraperYoutube extends Scraper {
 
         // remove first index, which is the channel name
         songsArray = Arrays.copyOfRange(songsArray, 1, songsArray.length);
+        songLinkArray = Arrays.copyOfRange(songLinkArray, 1, songLinkArray.length);
+        if (songLinkArray.length > 0 && songLinkArray.length > songsArray.length && songLinkArray[0].contains("/channel/")) {
+            songLinkArray = Arrays.copyOfRange(songLinkArray, 1, songLinkArray.length);
+        }
         publishedDates = Arrays.copyOfRange(publishedDates, 1, publishedDates.length);
 
         // topic channels contain a "published on" date in description, which is the real release date
@@ -95,18 +102,29 @@ public final class ScraperYoutube extends Scraper {
         String[] datesArray = mergeDescriptionAndPublishedDates(mediaDescriptionDates, publishedDates);
 
         if (songsArray.length == 0) {
-            throw new ScraperGenericException(url, "XML without results - temporary issue");
+            throw new ScraperGenericException(url, "XML without results");
         }
 
-        super.insertSet(
-                processInfo(
-                        artistToSongList(
-                                List.of(songsArray),
-                                songArtist,
-                                List.of(datesArray),
-                                null,
-                                List.of(thumbnailUrlArray)
-                        )));
+        List<Song> songList = artistToSongList(
+                List.of(songsArray),
+                songArtist,
+                List.of(datesArray),
+                null,
+                List.of(thumbnailUrlArray)
+        );
+
+        if (songList.size() == songLinkArray.length) {
+            List<Song> noShorts = new ArrayList<>();
+            for (int i = 0; i < songList.size(); i++) {
+                String link = songLinkArray[i];
+                if (link == null || !link.contains("/shorts/")) {
+                    noShorts.add(songList.get(i));
+                }
+            }
+            super.insertSet(processInfo(noShorts));
+        } else {
+            super.insertSet(processInfo(songList));
+        }
     }
 
     public String[] extractDateFromDescription(String[] descriptionArray) {
@@ -147,8 +165,7 @@ public final class ScraperYoutube extends Scraper {
             idEndIndex = id.indexOf('/', idStartIndex);
             if (idEndIndex != -1) {
                 id = id.substring(idStartIndex, idEndIndex);
-            }
-            else { // if no other '/'
+            } else { // if no other '/'
                 id = id.substring(idStartIndex);
             }
             // 123-id-123
@@ -162,8 +179,7 @@ public final class ScraperYoutube extends Scraper {
             idEndIndex = id.indexOf('/', idStartIndex);
             if (idEndIndex != -1) {
                 id = id.substring(idStartIndex, idEndIndex);
-            }
-            else { // if no other '/'
+            } else { // if no other '/'
                 id = id.substring(idStartIndex);
             }
             // 123-id-123

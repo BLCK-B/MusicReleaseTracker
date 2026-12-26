@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
@@ -84,6 +86,9 @@ public class ScrapeProcess {
         List<Song> songList = DB.getSourceTablesDataForCombview();
         if (songList.isEmpty()) return;
 
+        songList = removeParentheticalQualifier(songList);
+        songList = extractFeaturedArtistsFromParenthetical(songList);
+        songList = extractPrependedArtists(songList);
         songList = mergeNameArtistDuplicates(songList);
         songList = mergeNameDateDuplicates(songList);
         songList = mergeSongsWithinDaysApart(songList, 7);
@@ -91,6 +96,127 @@ public class ScrapeProcess {
         songList = sortByNewestAndByName(songList);
 
         DB.batchInsertCombview(songList);
+    }
+
+    /**
+     * Removes qualifiers from the song name.
+     * <pre>
+     * input:
+     *   songName (Official music video) artist 2024-10-10
+     * output:
+     *   songName artist 2024-10-10
+     * </pre>
+     *
+     * @param songList list of songs
+     * @return list of songs without features artists in song name
+     */
+    public List<Song> removeParentheticalQualifier(List<Song> songList) {
+        String keywords = String.join("|", List.of("official", "music", "video", "visualiser", "visualizer", "lyric"));
+        String regex = "(?i)\\s*(?:\\([^)]*\\b(?:" + keywords + ")\\b\\.?[^)]*\\)|\\[[^]]*\\b(?:" + keywords + ")\\b\\.?[^]]*])";
+        return songList.stream()
+                .map(s -> {
+                    String name = s.getName();
+                    String cleaned = name.replaceAll(regex, "").trim();
+                    String title = cleaned.isBlank() ? name : cleaned;
+                    return new Song(title, s.getArtistsSet(), s.getDate(), s.getType(), s.getThumbnailUrl());
+                })
+                .toList();
+    }
+
+    private List<String> separateArtistNames(String text) {
+        if (text == null || text.isBlank()) {
+            return List.of();
+        }
+        return Arrays.stream(text.split("\\s*[,·]\\s*|\\s+&\\s+"))
+                .map(String::trim)
+                .filter(s -> !s.isBlank())
+                .toList();
+    }
+
+    /**
+     * Removes featured artists from song name and adds them to artists property.
+     * Note: This is in ScrapeProcess ant not in Scraper because it assigns multiple artists to a song.
+     * <pre>
+     * input:
+     *   songName (feat. artist2) artist 2024-10-10
+     * output:
+     *   songName artist, artist2 2024-10-10
+     * </pre>
+     *
+     * @param songList list of songs
+     * @return list of songs without features artists in song name
+     */
+    public List<Song> extractFeaturedArtistsFromParenthetical(List<Song> songList) {
+        Pattern pattern = Pattern.compile("(?i)\\s*(?:\\([^()]*(?:feat\\.?|ft\\.?)\\s+([^()]+)\\)|\\[[^\\[\\]]*(?:feat\\.?|ft\\.?)\\s+([^\\[\\]]+)])");
+        return songList.stream()
+                .map(s -> {
+                    Matcher matcher = pattern.matcher(s.getName());
+
+                    List<String> extractedArtists = new ArrayList<>();
+                    StringBuilder cleanedName = new StringBuilder();
+
+                    while (matcher.find()) {
+                        String artists = matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
+                        extractedArtists.addAll(separateArtistNames(artists));
+                        matcher.appendReplacement(cleanedName, "");
+                    }
+                    matcher.appendTail(cleanedName);
+
+                    String title = cleanedName.toString()
+                            .replaceAll("\\s+([:,;!?])", "$1")
+                            .trim();
+                    if (title.isBlank()) {
+                        title = s.getName();
+                    }
+
+                    Song updated = new Song(title, s.getArtistsSet(), s.getDate(), s.getType(), s.getThumbnailUrl());
+                    extractedArtists.forEach(updated::appendArtist);
+                    return updated;
+                })
+                .toList();
+    }
+
+    /**
+     * Removes prepended artists from song name and adds them to artists property.
+     * <pre>
+     * input:
+     *   artist, artist2 - songName artist 2024-10-10
+     * output:
+     *   songName artist, artist2 2024-10-10
+     * </pre>
+     *
+     * @param songList list of songs
+     * @return list of songs without prepended artists in song name
+     */
+    public List<Song> extractPrependedArtists(List<Song> songList) {
+        Pattern dashSeparator = Pattern.compile("\\s+[-–—]\\s+");
+        return songList.stream()
+                .map(s -> {
+                    String name = s.getName();
+                    Matcher matcher = dashSeparator.matcher(name);
+                    if (!matcher.find()) {
+                        return s;
+                    }
+
+                    String prefix = name.substring(0, matcher.start()).trim();
+                    List<String> prefixArtists = separateArtistNames(prefix);
+                    List<String> existingArtists = separateArtistNames(s.getArtists());
+
+                    boolean matchesExisting = prefixArtists.stream()
+                            .anyMatch(pa -> existingArtists.stream()
+                                    .anyMatch(ea -> ea.equalsIgnoreCase(pa)));
+                    if (!matchesExisting) {
+                        return new Song(name, s.getArtistsSet(), s.getDate(), s.getType(), s.getThumbnailUrl());
+                    }
+
+                    String nameWithoutArtists = name.substring(matcher.end()).trim();
+                    String newSongName = nameWithoutArtists.isBlank() ? name : nameWithoutArtists;
+
+                    Song updated = new Song(newSongName, s.getArtistsSet(), s.getDate(), s.getType(), s.getThumbnailUrl());
+                    prefixArtists.forEach(updated::appendArtist);
+                    return updated;
+                })
+                .toList();
     }
 
     /**

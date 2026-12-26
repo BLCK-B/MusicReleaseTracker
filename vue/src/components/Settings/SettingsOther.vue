@@ -3,15 +3,15 @@
   <div class="flex-items">
     <div class="flex-padding">
       <input type="checkbox" :checked="isoDates" @change="onChange" data-setting="isoDates"/>
-      <label>Dates as yyyy-MM-dd</label>
+      <label>Format dates as yyyy-MM-dd</label>
     </div>
     <div class="flex-padding">
       <input type="checkbox" :checked="loadThumbnails" @change="onChange" data-setting="loadThumbnails"/>
-      <label>Download thumbnails</label>
+      <label>Download song thumbnails</label>
     </div>
     <div class="flex-padding">
       <input type="checkbox" :checked="isNotifyEnabled" @change="notifyUpdateToggle" data-setting="loadThumbnails"/>
-      <label>MRT update notification</label>
+      <label>Show app update notification</label>
     </div>
   </div>
 </template>

@@ -23,10 +23,12 @@
           <a :href="searchLinks.spotify" target="_blank" class="link">Spotify</a>
           <a :href="searchLinks.applemusic" target="_blank" class="link">Apple Music</a>
           <a :href="searchLinks.soundcloud" target="_blank" class="link">SoundCloud</a>
+          <a :href="searchLinks.google" target="_blank" class="link">Google</a>
           <a :href="searchLinks.bandcamp" target="_blank" class="link">Bandcamp</a>
+          <a :href="searchLinks.beatport" target="_blank" class="link">Beatport</a>
+          <a :href="searchLinks.musicbrainz" target="_blank" class="link">MusicBrainz</a>
           <a :href="searchLinks.youtube" target="_blank" class="link">YouTube</a>
           <a :href="searchLinks.youtubemusic" target="_blank" class="link">YouTube Music</a>
-          <a :href="searchLinks.google" target="_blank" class="link">Google</a>
         </div>
       </div>
     </PopoverCard>
@@ -54,17 +56,21 @@ const searchLinks = computed(() => {
       bandcamp: '',
       applemusic: '',
       google: '',
+      beatport: '',
+      musicbrainz: '',
     };
   }
   const term = encodeURIComponent(`${selected.value.artists} ${selected.value.name}`);
   return {
     spotify: `https://open.spotify.com/search/${term}`,
-    youtube: `https://www.youtube.com/results?search_query=${term}`,
+    youtube: `https://youtube.com/results?search_query=${term}`,
     youtubemusic: `https://music.youtube.com/search?q=${term}`,
     soundcloud: `https://soundcloud.com/search?q=${term}`,
     bandcamp: `https://bandcamp.com/search?q=${term}`,
     applemusic: `https://music.apple.com/us/search?term=${term}`,
-    google: `https://www.google.com/search?q=${term}`,
+    google: `https://google.com/search?q=${term}`,
+    beatport: `https://beatport.com/search?q=${term}`,
+    musicbrainz: `https://musicbrainz.org/search?query=${term}&type=release&method=indexed`,
   };
 });
 

@@ -15,13 +15,13 @@
             :disabled="urlButtonDisabled"
             @click="deleteUrl"
             class="menubtn del">
-          delete selected URL
+          delete {{ sourceTab !== 'combview' ? sourceTab : '' }} URL
         </button>
         <button
             :disabled="selectedArtist === '' || !allowButtons"
             @click="deleteArtist"
             class="menubtn del">
-          delete artist {{ selectedArtist }}
+          delete {{ selectedArtist }}
         </button>
       </div>
     </div>

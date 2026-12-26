@@ -80,6 +80,137 @@ public class ScrapeProcessTest {
     }
 
     @Test
+    void removeParentheticalQualifier() {
+        Song song = new Song("Title", "artist", "2022-02-02", null, null);
+        Song output = scrapeProcess.removeParentheticalQualifier(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+
+        song = new Song("Title (Official video)", "artist", "2022-02-02", null, null);
+        output = scrapeProcess.removeParentheticalQualifier(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+
+        song = new Song("Title (New music release)", "artist", "2022-02-02", null, null);
+        output = scrapeProcess.removeParentheticalQualifier(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+
+        song = new Song("Title (Visualiser)", "artist", "2022-02-02", null, null);
+        output = scrapeProcess.removeParentheticalQualifier(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+
+        song = new Song("Title [Official video]", "artist", "2022-02-02", null, null);
+        output = scrapeProcess.removeParentheticalQualifier(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+
+        song = new Song("[SAFYRE], CERES & [IVY] - Hot To Go [Lyric Video]", "artist", "2022-02-02", null, null);
+        output = scrapeProcess.removeParentheticalQualifier(List.of(song)).getFirst();
+        assertEquals("[SAFYRE], CERES & [IVY] - Hot To Go", output.getName());
+
+        song = new Song("Title [Video]", "artist", "2022-02-02", null, null);
+        output = scrapeProcess.removeParentheticalQualifier(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+
+        song = new Song("Andromedik - Take Me Away (Lexurus Remix)", "artist", "2022-02-02", null, null);
+        output = scrapeProcess.removeParentheticalQualifier(List.of(song)).getFirst();
+        assertEquals("Andromedik - Take Me Away (Lexurus Remix)", output.getName());
+    }
+
+    @Test
+    void extractFeaturedArtistsFromParenthetical() {
+        Song song = new Song("Title", "artist", "2022-02-02", null, null);
+        Song output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+        assertEquals("artist", output.getArtists());
+
+        song = new Song("[IVY] - Devotion (Adalaide Adams)", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("[IVY] - Devotion (Adalaide Adams)", output.getName());
+        assertEquals("[IVY]", output.getArtists());
+
+        song = new Song("[IVY] - Devotion (feat. Adalaide Adams)", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("[IVY] - Devotion", output.getName());
+        assertEquals("[IVY], Adalaide Adams", output.getArtists());
+
+        song = new Song("[IVY] - Devotion (ft. Adalaide Adams)", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("[IVY] - Devotion", output.getName());
+        assertEquals("[IVY], Adalaide Adams", output.getArtists());
+
+        song = new Song("[IVY] - Devotion (feat Adalaide Adams)", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("[IVY] - Devotion", output.getName());
+        assertEquals("[IVY], Adalaide Adams", output.getArtists());
+
+        song = new Song("[IVY] - Devotion (ft Adalaide Adams)", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("[IVY] - Devotion", output.getName());
+        assertEquals("[IVY], Adalaide Adams", output.getArtists());
+
+        song = new Song("[IVY] - Devotion (feat. [IVY])", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("[IVY] - Devotion", output.getName());
+        assertEquals("[IVY]", output.getArtists());
+
+        song = new Song("Title (feat. Adalaide): test", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("Title: test", output.getName());
+        assertEquals("[IVY], Adalaide", output.getArtists());
+
+        song = new Song("Title (feat. Adalaide Adams, Another & Other): test", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("Title: test", output.getName());
+        assertEquals("[IVY], Adalaide Adams, Another, Other", output.getArtists());
+
+        song = new Song("Title (feat. Adalaide Adams, Az&O)", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractFeaturedArtistsFromParenthetical(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+        assertEquals("[IVY], Adalaide Adams, Az&O", output.getArtists());
+    }
+
+    @Test
+    void extractPrependedArtists() {
+        Song song = new Song("Title", "artist", "2022-02-02", null, null);
+        Song output = scrapeProcess.extractPrependedArtists(List.of(song)).getFirst();
+        assertEquals("Title", output.getName());
+        assertEquals("artist", output.getArtists());
+
+        song = new Song("[IVY] - Devotion (feat. Adalaide Adams)", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractPrependedArtists(List.of(song)).getFirst();
+        assertEquals("Devotion (feat. Adalaide Adams)", output.getName());
+        assertEquals("[IVY]", output.getArtists());
+
+        song = new Song("[IVY] — Devotion", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractPrependedArtists(List.of(song)).getFirst();
+        assertEquals("Devotion", output.getName());
+        assertEquals("[IVY]", output.getArtists());
+
+        song = new Song("Title - Devotion", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractPrependedArtists(List.of(song)).getFirst();
+        assertEquals("Title - Devotion", output.getName());
+        assertEquals("[IVY]", output.getArtists());
+
+        song = new Song("[SAFYRE], [IVY] & Emie - like that (ur mine)", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractPrependedArtists(List.of(song)).getFirst();
+        assertEquals("like that (ur mine)", output.getName());
+        assertEquals("[IVY], [SAFYRE], Emie", output.getArtists());
+
+        song = new Song("[IVY] & Emie - ur mine", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractPrependedArtists(List.of(song)).getFirst();
+        assertEquals("ur mine", output.getName());
+        assertEquals("[IVY], Emie", output.getArtists());
+
+        song = new Song("[IVY], Adalaide mix", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractPrependedArtists(List.of(song)).getFirst();
+        assertEquals("[IVY], Adalaide mix", output.getName());
+        assertEquals("[IVY]", output.getArtists());
+
+        song = new Song("[IVY] -", "[IVY]", "2022-02-02", null, null);
+        output = scrapeProcess.extractPrependedArtists(List.of(song)).getFirst();
+        assertEquals("[IVY] -", output.getName());
+        assertEquals("[IVY]", output.getArtists());
+    }
+
+    @Test
     void takeOlderSongArtistDuplicate() {
         List<Song> songList = List.of(
                 new Song("song", "artist", "2022-02-02", null, null),

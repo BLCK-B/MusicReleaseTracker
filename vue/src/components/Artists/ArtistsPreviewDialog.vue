@@ -2,7 +2,8 @@
   <div class="preview">
     <h1>preview</h1>
     <p v-if="!isTableEmpty">Do you want to use this source?</p>
-    <p v-if="isTableEmpty">The link was incorrect or the source couldn't be parsed.</p>
+<!--    todo: could indicate a more accurate error -->
+    <p v-if="isTableEmpty">The link was incorrect or the source could not be parsed.</p>
     <button @click="clickConfirm" class="imgbutton" :disabled="isTableEmpty">
       <img v-if="primaryColor !== 'light'" class="image" src="../icons/confirmdark.png" alt="OK"/>
       <img v-if="primaryColor === 'light'" class="image" src="../icons/confirmlight.png" alt="OK"/>

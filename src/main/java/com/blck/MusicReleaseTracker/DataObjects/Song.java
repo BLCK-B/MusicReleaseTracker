@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
 import java.util.SortedSet;
 import java.util.TreeSet;
 
@@ -25,17 +26,33 @@ public class Song implements Comparable<Song>, MediaItem {
     /**
      *
      * @param name        name of the song
-     * @param songArtists best created with just one artist
+     * @param songArtists prefer just one artist, use Set constructor for more
      * @param date        yyyy-MM-dd
      * @param type        type of song for filtering purposes like remix, instrumental
      */
     public Song(String name, String songArtists, String date, String type, String thumbnailUrl) {
         this.name = name;
-        this.artists = new TreeSet<>();
+        this.artists = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
         this.artists.add(songArtists);
         this.date = date;
         this.type = type;
         this.thumbnailUrl = thumbnailUrl;
+    }
+
+    /**
+     *
+     * @param name        name of the song
+     * @param songArtists a set of artists
+     * @param date        yyyy-MM-dd
+     * @param type        type of song for filtering purposes like remix, instrumental
+     */
+    public Song(String name, Set<String> songArtists, String date, String type, String thumbnailUrl) {
+        this.name = name;
+        this.artists = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        this.date = date;
+        this.type = type;
+        this.thumbnailUrl = thumbnailUrl;
+        songArtists.forEach(this::appendArtist);
     }
 
     @JsonIgnore
@@ -56,8 +73,14 @@ public class Song implements Comparable<Song>, MediaItem {
         return name;
     }
 
+    /** yet to decide how to handle multiple artists */
+    @Deprecated
     public String getArtists() {
         return String.join(", ", artists);
+    }
+
+    public Set<String> getArtistsSet() {
+        return artists;
     }
 
     public String getDate() {
@@ -82,7 +105,9 @@ public class Song implements Comparable<Song>, MediaItem {
      * @param artist artist to add
      */
     public void appendArtist(String artist) {
-        this.artists.add(artist);
+        if (artist != null && !artist.isBlank()) {
+            this.artists.add(artist.trim());
+        }
     }
 
     /**

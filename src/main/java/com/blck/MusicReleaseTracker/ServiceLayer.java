@@ -114,8 +114,9 @@ public class ServiceLayer {
     }
 
     public void scrapePreview(TablesEnum source, String artist, String url) {
-        if (url.isBlank())
+        if (url.isBlank()) {
             return;
+        }
 
         String id = null;
         try {

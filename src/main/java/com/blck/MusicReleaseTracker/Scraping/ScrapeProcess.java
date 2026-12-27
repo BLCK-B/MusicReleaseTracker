@@ -123,7 +123,7 @@ public class ScrapeProcess {
                 .toList();
     }
 
-    private List<String> separateArtistNames(String text) {
+    private List<String> extractArtistsFromString(String text) {
         if (text == null || text.isBlank()) {
             return List.of();
         }
@@ -157,7 +157,7 @@ public class ScrapeProcess {
 
                     while (matcher.find()) {
                         String artists = matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
-                        extractedArtists.addAll(separateArtistNames(artists));
+                        extractedArtists.addAll(extractArtistsFromString(artists));
                         matcher.appendReplacement(cleanedName, "");
                     }
                     matcher.appendTail(cleanedName);
@@ -199,8 +199,8 @@ public class ScrapeProcess {
                     }
 
                     String prefix = name.substring(0, matcher.start()).trim();
-                    List<String> prefixArtists = separateArtistNames(prefix);
-                    List<String> existingArtists = separateArtistNames(s.getArtists());
+                    List<String> prefixArtists = extractArtistsFromString(prefix);
+                    Set<String> existingArtists = s.getArtistsSet();
 
                     boolean matchesExisting = prefixArtists.stream()
                             .anyMatch(pa -> existingArtists.stream()
